@@ -2,7 +2,6 @@ import OccupancyCard from '@/components/dashboard/occupancy-card';
 import DeviceControlCard from '@/components/dashboard/device-control-card';
 import EnergyUsageChart from '@/components/dashboard/energy-usage-chart';
 import NotificationPanel from '@/components/dashboard/notification-panel';
-import AnalyticsSection from '@/components/dashboard/analytics-section';
 
 export default function DashboardPage() {
   return (
@@ -12,13 +11,8 @@ export default function DashboardPage() {
         <DeviceControlCard />
         <NotificationPanel />
       </div>
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
-        <div className="col-span-12 lg:col-span-4">
-            <EnergyUsageChart />
-        </div>
-        <div className="col-span-12 lg:col-span-3">
-           <AnalyticsSection />
-        </div>
+      <div className="grid gap-4">
+        <EnergyUsageChart />
       </div>
     </div>
   );
