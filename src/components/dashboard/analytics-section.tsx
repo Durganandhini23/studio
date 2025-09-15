@@ -15,11 +15,18 @@ type PredictionData = {
   labels: string[];
 };
 
+const samplePrediction: PredictionData = {
+  data: [15, 17, 20, 18, 22, 25, 14],
+  labels: ['Day 1', 'Day 2', 'Day 3', 'Day 4', 'Day 5', 'Day 6', 'Day 7'],
+};
+
 export default function AnalyticsSection() {
   const [predictionDays, setPredictionDays] = useState(7);
   const [isLoading, setIsLoading] = useState(false);
-  const [predictionData, setPredictionData] = useState<PredictionData | null>(null);
-  const [analysisSummary, setAnalysisSummary] = useState('');
+  const [predictionData, setPredictionData] = useState<PredictionData | null>(samplePrediction);
+  const [analysisSummary, setAnalysisSummary] = useState(
+    'This is a sample analysis. Generate a new prediction for a full report.'
+  );
   const { toast } = useToast();
 
   const handlePrediction = async () => {
