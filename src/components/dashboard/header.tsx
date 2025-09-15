@@ -31,7 +31,7 @@ export default function DashboardHeader() {
           <DropdownMenuTrigger asChild>
             <Button variant="ghost" className="relative h-9 w-9 rounded-full">
               <Avatar className="h-9 w-9">
-                <AvatarImage src="https://i.pravatar.cc/150?u=a042581f4e29026704d" alt="@user" />
+                <AvatarImage src="https://storage.googleapis.com/project-spark-341015.appspot.com/7123/t/c5d1e2f73809071c8430b3d81b219b5247321520630b42cce452a393967d64b5/22421714188569854.jpg" alt="@user" />
                 <AvatarFallback>U</AvatarFallback>
               </Avatar>
             </Button>
