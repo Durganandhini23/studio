@@ -9,7 +9,7 @@ import {
   SidebarMenuItem,
   SidebarMenuButton,
 } from '@/components/ui/sidebar';
-import { Leaf, LayoutDashboard, BarChart3, Settings, Clock } from 'lucide-react';
+import { Leaf, LayoutDashboard, BarChart3, Settings, Clock, Router } from 'lucide-react';
 
 export default function DashboardSidebar() {
   const pathname = usePathname();
@@ -29,6 +29,11 @@ export default function DashboardSidebar() {
       href: '/dashboard/schedules',
       label: 'Schedules',
       icon: Clock,
+    },
+    {
+      href: '/dashboard/devices',
+      label: 'Devices',
+      icon: Router,
     },
     {
       href: '/dashboard/settings',

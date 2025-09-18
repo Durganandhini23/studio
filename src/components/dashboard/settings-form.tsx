@@ -1,6 +1,5 @@
 'use client';
 
-import { useState } from 'react';
 import {
   Card,
   CardContent,
@@ -10,9 +9,8 @@ import {
   CardFooter,
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
+import { Label } from '@/components/ui/label';
 import {
   Select,
   SelectContent,
@@ -23,78 +21,10 @@ import {
 import { Slider } from '@/components/ui/slider';
 import { Separator } from '@/components/ui/separator';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-  DialogFooter,
-  DialogTrigger,
-  DialogClose,
-} from '@/components/ui/dialog';
-import {
-  LogOut,
-  Edit,
-  Trash2,
-  Bell,
-  Sun,
-  Moon,
-  PlusCircle,
-  Router,
-} from 'lucide-react';
-import { useToast } from '@/hooks/use-toast';
-
-type Device = {
-  id: string;
-  name: string;
-  status: 'Online' | 'Offline';
-};
-
-const initialDevices: Device[] = [
-  { id: 'lights-living-room', name: 'Living Room Lights', status: 'Online' },
-  { id: 'fan-bedroom', name: 'Bedroom Fan', status: 'Online' },
-  { id: 'ac-main', name: 'Main A/C Unit', status: 'Offline' },
-  { id: 'sensor-occupancy-1', name: 'Occupancy Sensor 1', status: 'Online' },
-];
+import { LogOut, Edit, Sun, Moon } from 'lucide-react';
+import Link from 'next/link';
 
 export default function SettingsForm() {
-  const [devices, setDevices] = useState<Device[]>(initialDevices);
-  const [newDeviceName, setNewDeviceName] = useState('');
-  const [newDeviceId, setNewDeviceId] = useState('');
-  const { toast } = useToast();
-
-  const handleAddDevice = () => {
-    if (!newDeviceName.trim() || !newDeviceId.trim()) {
-      toast({
-        variant: 'destructive',
-        title: 'Error',
-        description: 'Device Name and ID cannot be empty.',
-      });
-      return;
-    }
-    const newDevice: Device = {
-      id: newDeviceId.trim().toLowerCase().replace(/\s+/g, '-'),
-      name: newDeviceName.trim(),
-      status: 'Offline',
-    };
-    setDevices([...devices, newDevice]);
-    setNewDeviceName('');
-    setNewDeviceId('');
-    toast({
-      title: 'Device Added',
-      description: `${newDevice.name} has been added.`,
-    });
-  };
-
-  const handleRemoveDevice = (id: string) => {
-    setDevices(devices.filter((device) => device.id !== id));
-    toast({
-      title: 'Device Removed',
-    });
-  };
-  
-
   return (
     <div className="space-y-8">
       {/* User Account & Authentication */}
@@ -121,87 +51,13 @@ export default function SettingsForm() {
               <Edit className="mr-2 h-4 w-4" /> Edit Profile
             </Button>
             <Button variant="outline">Change Password</Button>
-            <Button variant="destructive" className="sm:ml-auto">
-              <LogOut className="mr-2 h-4 w-4" /> Log Out
+            <Button asChild variant="destructive" className="sm:ml-auto">
+              <Link href="/">
+                <LogOut className="mr-2 h-4 w-4" /> Log Out
+              </Link>
             </Button>
           </div>
         </CardContent>
-      </Card>
-
-      {/* Device Management */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Device Management</CardTitle>
-          <CardDescription>
-            Configure and manage connected IoT devices.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          {devices.map((device) => (
-            <div
-              key={device.id}
-              className="flex flex-col gap-2 rounded-lg border p-3 sm:flex-row sm:items-center"
-            >
-              <div className="flex items-center gap-2 flex-1">
-                <Router className="h-5 w-5 text-muted-foreground"/>
-                <Input defaultValue={device.name} className="border-none px-1" />
-              </div>
-              <div className="flex items-center gap-4">
-                <div className="flex items-center gap-2">
-                  <div
-                    className={`h-2 w-2 rounded-full ${
-                      device.status === 'Online'
-                        ? 'bg-green-500'
-                        : 'bg-gray-400'
-                    }`}
-                  />
-                  <span className="text-xs text-muted-foreground">
-                    {device.status}
-                  </span>
-                </div>
-                <Switch defaultChecked={device.status === 'Online'} />
-                <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => handleRemoveDevice(device.id)}>
-                  <Trash2 className="h-4 w-4" />
-                </Button>
-              </div>
-            </div>
-          ))}
-        </CardContent>
-        <CardFooter>
-          <Dialog>
-            <DialogTrigger asChild>
-              <Button variant="outline" className="w-full sm:w-auto">
-                <PlusCircle className="mr-2 h-4 w-4" /> Add Device
-              </Button>
-            </DialogTrigger>
-            <DialogContent>
-              <DialogHeader>
-                <DialogTitle>Add a New Device</DialogTitle>
-                <DialogDescription>
-                  Enter the details for your new IoT device. The Device ID should be unique.
-                </DialogDescription>
-              </DialogHeader>
-              <div className="space-y-4 py-4">
-                 <div className="space-y-2">
-                    <Label htmlFor="new-device-name">Device Name</Label>
-                    <Input id="new-device-name" placeholder="e.g., Bedroom Light" value={newDeviceName} onChange={(e) => setNewDeviceName(e.target.value)} />
-                  </div>
-                   <div className="space-y-2">
-                    <Label htmlFor="new-device-id">Device ID</Label>
-                    <Input id="new-device-id" placeholder="e.g., light-bedroom-1" value={newDeviceId} onChange={(e) => setNewDeviceId(e.target.value)} />
-                  </div>
-              </div>
-              <DialogFooter>
-                <DialogClose asChild>
-                  <Button type="button" variant="secondary">Cancel</Button>
-                </DialogClose>
-                 <DialogClose asChild>
-                  <Button onClick={handleAddDevice}>Add Device</Button>
-                </DialogClose>
-              </DialogFooter>
-            </DialogContent>
-          </Dialog>
-        </CardFooter>
       </Card>
 
       {/* Notification Settings */}
@@ -354,7 +210,7 @@ export default function SettingsForm() {
         <Button variant="destructive" className="order-2 sm:order-1">
           Reset to Default
         </Button>
-        <Button size="lg" className="order-1 sm:order-2 bg-green-600 hover:bg-green-700">
+        <Button size="lg" className="order-1 sm:order-2">
           Save Changes
         </Button>
       </div>
