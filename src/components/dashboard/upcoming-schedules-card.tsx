@@ -5,11 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Clock, PlusCircle } from 'lucide-react';
 import Link from 'next/link';
 
-const sampleSchedules = [
-    { id: 1, name: 'Morning Lights', time: '07:00 - 08:00'},
-    { id: 2, name: 'Evening AC', time: '18:00 - 22:00'},
-    { id: 3, name: 'Night Fans', time: '22:00 - 06:00'},
-]
+const sampleSchedules: any[] = []
 
 export default function UpcomingSchedulesCard() {
   return (
@@ -20,17 +16,27 @@ export default function UpcomingSchedulesCard() {
       </CardHeader>
       <CardContent className="h-[120px] overflow-y-auto pr-2">
         <div className="space-y-4">
-          {sampleSchedules.map((schedule) => (
-            <div key={schedule.id} className="flex items-start gap-3">
-              <div className="flex h-5 w-5 items-center justify-center rounded-full bg-primary/10 text-primary">
-                 <Clock className="h-3 w-3" />
+          {sampleSchedules.length > 0 ? (
+            sampleSchedules.map((schedule) => (
+              <div key={schedule.id} className="flex items-start gap-3">
+                <div className="flex h-5 w-5 items-center justify-center rounded-full bg-primary/10 text-primary">
+                  <Clock className="h-3 w-3" />
+                </div>
+                <div className="flex-1">
+                  <p className="text-sm font-semibold">{schedule.name}</p>
+                  <p className="text-xs text-muted-foreground">{schedule.time}</p>
+                </div>
               </div>
-              <div className="flex-1">
-                <p className="text-sm font-semibold">{schedule.name}</p>
-                <p className="text-xs text-muted-foreground">{schedule.time}</p>
-              </div>
+            ))
+          ) : (
+            <div className="flex h-full flex-col items-center justify-center rounded-lg border-2 border-dashed bg-muted/50 text-center">
+                <Clock className="h-8 w-8 text-muted-foreground" />
+                <p className="mt-2 text-sm text-muted-foreground">No upcoming schedules.</p>
+                 <Button asChild variant="link" size="sm">
+                    <Link href="/dashboard/schedules">Create a new schedule</Link>
+                </Button>
             </div>
-          ))}
+          )}
         </div>
       </CardContent>
        <CardFooter>

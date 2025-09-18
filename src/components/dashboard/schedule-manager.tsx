@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useForm, useFieldArray, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -26,6 +26,8 @@ import { Switch } from '@/components/ui/switch';
 import { Separator } from '@/components/ui/separator';
 import { Trash2, PlusCircle, Clock, Calendar, Repeat } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { db } from '@/lib/firebase';
+import { collection, onSnapshot } from 'firebase/firestore';
 
 const actionSchema = z.object({
   deviceId: z.string().min(1, 'Device is required'),
@@ -42,20 +44,30 @@ const scheduleSchema = z.object({
 });
 
 type ScheduleFormValues = z.infer<typeof scheduleSchema>;
+type Device = {
+  id: string;
+  name: string;
+};
 
-const availableDevices = [
-  { id: 'light-1', name: 'Light 1' },
-  { id: 'light-2', name: 'Light 2' },
-  { id: 'light-3', name: 'Light 3' },
-  { id: 'fans', name: 'Fans' },
-  { id: 'ac', name: 'A/C' },
-];
 
 const dayOptions = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 export default function ScheduleManager() {
   const [schedules, setSchedules] = useState<ScheduleFormValues[]>([]);
+  const [availableDevices, setAvailableDevices] = useState<Device[]>([]);
   const { toast } = useToast();
+
+  useEffect(() => {
+    const q = collection(db, "devices");
+    const unsubscribe = onSnapshot(q, (querySnapshot) => {
+      const devicesData: Device[] = [];
+      querySnapshot.forEach((doc) => {
+        devicesData.push({ id: doc.id, name: doc.data().name });
+      });
+      setAvailableDevices(devicesData);
+    });
+    return () => unsubscribe();
+  }, []);
 
   const {
     register,
@@ -67,10 +79,10 @@ export default function ScheduleManager() {
     resolver: zodResolver(scheduleSchema),
     defaultValues: {
       name: '',
-      startTime: '09:00',
-      endTime: '17:00',
-      days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'],
-      actions: [{ deviceId: 'light-1', status: 'ON' }],
+      startTime: '',
+      endTime: '',
+      days: [],
+      actions: [],
       enabled: true,
     },
   });
