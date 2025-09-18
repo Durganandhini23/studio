@@ -12,7 +12,11 @@ const deviceWattage = {
 };
 
 export const generateEnergyUsageData = (deviceTypes: string[]) => {
-  const timeLabels = Array.from({ length: 24 }, (_, i) => `${String(i).padStart(2, '0')}:00`);
+  const timeLabels = Array.from({ length: 48 }, (_, i) => {
+    const hour = Math.floor(i / 2);
+    const minute = i % 2 === 0 ? '00' : '30';
+    return `${String(hour).padStart(2, '0')}:${minute}`;
+  });
 
   // Calculate total base and variance from all devices
   let totalBase = 0;
@@ -29,7 +33,11 @@ export const generateEnergyUsageData = (deviceTypes: string[]) => {
     totalVariance += config.variance;
   });
   
-  const hourlyPattern = [0.2, 0.2, 0.2, 0.2, 0.3, 0.5, 0.8, 1.0, 1.2, 1.2, 1.1, 1.0, 0.9, 0.9, 1.0, 1.1, 1.2, 1.1, 0.9, 0.7, 0.5, 0.4, 0.3, 0.2];
+  const hourlyPattern = [
+    0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.3, 0.3, 0.4, 0.4, 0.5, 0.6, 0.7, 0.8, 
+    0.9, 1.0, 1.1, 1.2, 1.2, 1.2, 1.1, 1.1, 1.0, 1.0, 0.9, 0.9, 0.9, 0.9, 1.0, 1.1, 
+    1.2, 1.2, 1.1, 1.0, 0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.4, 0.3, 0.3, 0.2, 0.2, 0.2
+  ];
 
 
   return timeLabels.map((time, index) => {

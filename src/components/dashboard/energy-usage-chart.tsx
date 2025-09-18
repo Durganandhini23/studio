@@ -3,13 +3,17 @@
 import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { generateEnergyUsageData } from '@/lib/data';
+import { useMemo } from 'react';
 
 type EnergyUsageChartProps = {
   deviceTypes: string[];
 };
 
 export default function EnergyUsageChart({ deviceTypes }: EnergyUsageChartProps) {
-  const energyUsageData = generateEnergyUsageData(deviceTypes);
+  const energyUsageData = useMemo(() => {
+    return generateEnergyUsageData(deviceTypes);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [deviceTypes, Math.floor(new Date().getMinutes() / 30)]);
   
   return (
     <Card>
@@ -26,7 +30,7 @@ export default function EnergyUsageChart({ deviceTypes }: EnergyUsageChartProps)
               fontSize={12}
               tickLine={false}
               axisLine={false}
-              tickFormatter={(value, index) => (index % 3 === 0 ? value : '')}
+              tickFormatter={(value, index) => (index % 6 === 0 ? value : '')}
             />
             <YAxis
               stroke="#888888"
