@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 import { Lightbulb, Wind, Snowflake, Settings2 } from 'lucide-react';
-import { doc, onSnapshot, updateDoc, serverTimestamp, runTransaction } from 'firebase/firestore';
+import { doc, onSnapshot, updateDoc, serverTimestamp } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 
 const deviceConfig = [
@@ -33,8 +33,7 @@ export default function DeviceControlCard({ occupancyCount }: DeviceControlCardP
   });
 
   const isOccupied = occupancyCount > 0;
-  const prevIsOccupied = useRef(isOccupied);
-  const isInitialLoad = useRef(true);
+  const prevIsOccupied = useRef<boolean | null>(null);
 
   useEffect(() => {
     const unsubscribes = deviceConfig.map((device) => {
@@ -65,9 +64,8 @@ export default function DeviceControlCard({ occupancyCount }: DeviceControlCardP
   };
 
   useEffect(() => {
-    // Skip automation on initial render
-    if(isInitialLoad.current) {
-      isInitialLoad.current = false;
+    // On initial load, set the previous occupancy state without triggering automation
+    if (prevIsOccupied.current === null) {
       prevIsOccupied.current = isOccupied;
       return;
     }
@@ -85,6 +83,7 @@ export default function DeviceControlCard({ occupancyCount }: DeviceControlCardP
         });
       }
     }
+    // Update the previous state for the next render
     prevIsOccupied.current = isOccupied;
   }, [isOccupied]);
 
