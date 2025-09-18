@@ -5,6 +5,7 @@ import OccupancyCard from '@/components/dashboard/occupancy-card';
 import DeviceControlCard from '@/components/dashboard/device-control-card';
 import EnergyUsageChart from '@/components/dashboard/energy-usage-chart';
 import NotificationPanel from '@/components/dashboard/notification-panel';
+import UpcomingSchedulesCard from '@/components/dashboard/upcoming-schedules-card';
 
 export default function DashboardPage() {
   const [occupancyCount, setOccupancyCount] = useState(18);
@@ -26,6 +27,7 @@ export default function DashboardPage() {
         <OccupancyCard occupancyCount={occupancyCount} />
         <DeviceControlCard />
         <NotificationPanel />
+        <UpcomingSchedulesCard />
       </div>
       <div className="grid gap-4">
         <EnergyUsageChart />
