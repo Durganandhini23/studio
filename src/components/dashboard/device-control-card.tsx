@@ -1,10 +1,10 @@
 'use client';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 import { Lightbulb, Wind, Snowflake, Settings2 } from 'lucide-react';
-import { doc, onSnapshot, updateDoc, serverTimestamp } from 'firebase/firestore';
+import { doc, onSnapshot, updateDoc, serverTimestamp, runTransaction } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 
 const deviceConfig = [
@@ -19,7 +19,11 @@ type DeviceState = {
   status: 'ON' | 'OFF';
 };
 
-export default function DeviceControlCard() {
+type DeviceControlCardProps = {
+  occupancyCount: number;
+};
+
+export default function DeviceControlCard({ occupancyCount }: DeviceControlCardProps) {
   const [deviceStates, setDeviceStates] = useState<Record<string, DeviceState>>({
     'light-1': { status: 'OFF' },
     'light-2': { status: 'OFF' },
@@ -27,6 +31,10 @@ export default function DeviceControlCard() {
     fans: { status: 'OFF' },
     ac: { status: 'OFF' },
   });
+
+  const isOccupied = occupancyCount > 0;
+  const prevIsOccupied = useRef(isOccupied);
+  const isInitialLoad = useRef(true);
 
   useEffect(() => {
     const unsubscribes = deviceConfig.map((device) => {
@@ -44,8 +52,7 @@ export default function DeviceControlCard() {
     return () => unsubscribes.forEach((unsub) => unsub());
   }, []);
 
-  const handleToggle = async (deviceId: string, currentStatus: 'ON' | 'OFF') => {
-    const newStatus = currentStatus === 'ON' ? 'OFF' : 'ON';
+  const updateDeviceStatus = async (deviceId: string, newStatus: 'ON' | 'OFF') => {
     const docRef = doc(db, 'devices', deviceId);
     try {
       await updateDoc(docRef, {
@@ -53,8 +60,37 @@ export default function DeviceControlCard() {
         lastUpdated: serverTimestamp(),
       });
     } catch (error) {
-      console.error('Error updating device status: ', error);
+      console.error(`Error updating device ${deviceId} status: `, error);
     }
+  };
+
+  useEffect(() => {
+    // Skip automation on initial render
+    if(isInitialLoad.current) {
+      isInitialLoad.current = false;
+      prevIsOccupied.current = isOccupied;
+      return;
+    }
+
+    // Only run automation when occupancy state changes
+    if (isOccupied !== prevIsOccupied.current) {
+      if (isOccupied) {
+        // Turn ON Light 1 and Fans when occupied
+        updateDeviceStatus('light-1', 'ON');
+        updateDeviceStatus('fans', 'ON');
+      } else {
+        // Turn OFF all devices when not occupied
+        deviceConfig.forEach((device) => {
+          updateDeviceStatus(device.id, 'OFF');
+        });
+      }
+    }
+    prevIsOccupied.current = isOccupied;
+  }, [isOccupied]);
+
+  const handleToggle = async (deviceId: string, currentStatus: 'ON' | 'OFF') => {
+    const newStatus = currentStatus === 'ON' ? 'OFF' : 'ON';
+    await updateDeviceStatus(deviceId, newStatus);
   };
 
   return (

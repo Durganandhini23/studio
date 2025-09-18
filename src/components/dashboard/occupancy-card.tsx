@@ -1,23 +1,13 @@
 'use client';
 
-import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Users } from 'lucide-react';
 
-export default function OccupancyCard() {
-  const [occupancyCount, setOccupancyCount] = useState(18);
+type OccupancyCardProps = {
+  occupancyCount: number;
+};
 
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setOccupancyCount((prev) => {
-        const change = Math.floor(Math.random() * 5) - 2; // -2 to +2
-        const newCount = prev + change;
-        return newCount < 0 ? 0 : newCount;
-      });
-    }, 3000);
-    return () => clearInterval(interval);
-  }, []);
-
+export default function OccupancyCard({ occupancyCount }: OccupancyCardProps) {
   const isOccupied = occupancyCount > 0;
 
   return (
