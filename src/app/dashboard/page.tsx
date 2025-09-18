@@ -14,13 +14,8 @@ type Device = {
   type: string;
 };
 
-const defaultDevices: Device[] = [
-  { id: 'light1', type: 'light' },
-  { id: 'fan1', type: 'fan' },
-];
-
 export default function DashboardPage() {
-  const [devices, setDevices] = useState<Device[]>(defaultDevices);
+  const [devices, setDevices] = useState<Device[]>([]);
 
   useEffect(() => {
     const q = query(collection(db, 'devices'));
@@ -29,12 +24,7 @@ export default function DashboardPage() {
       querySnapshot.forEach((doc) => {
         deviceData.push({ id: doc.id, ...doc.data() } as Device);
       });
-      
-      if (deviceData.length > 0) {
-        setDevices(deviceData);
-      } else {
-        setDevices(defaultDevices)
-      }
+      setDevices(deviceData);
     });
     return () => unsubscribe();
   }, []);
