@@ -8,7 +8,9 @@ import { doc, onSnapshot, updateDoc, serverTimestamp } from 'firebase/firestore'
 import { db } from '@/lib/firebase';
 
 const deviceConfig = [
-  { id: 'lights', label: 'Lights', icon: Lightbulb },
+  { id: 'light-1', label: 'Light 1', icon: Lightbulb },
+  { id: 'light-2', label: 'Light 2', icon: Lightbulb },
+  { id: 'light-3', label: 'Light 3', icon: Lightbulb },
   { id: 'fans', label: 'Fans', icon: Wind },
   { id: 'ac', label: 'A/C', icon: Snowflake },
 ];
@@ -19,7 +21,9 @@ type DeviceState = {
 
 export default function DeviceControlCard() {
   const [deviceStates, setDeviceStates] = useState<Record<string, DeviceState>>({
-    lights: { status: 'OFF' },
+    'light-1': { status: 'OFF' },
+    'light-2': { status: 'OFF' },
+    'light-3': { status: 'OFF' },
     fans: { status: 'OFF' },
     ac: { status: 'OFF' },
   });
