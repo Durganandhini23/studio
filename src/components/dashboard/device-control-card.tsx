@@ -22,23 +22,29 @@ type DeviceState = {
 
 const automationSequence = [
   { 'light-1': 'ON', 'light-2': 'ON', 'light-3': 'ON', fans: 'OFF', ac: 'ON' },
-  { 'light-1': 'OFF', 'light-2': 'OFF', 'light-3': 'OFF', fans: 'ON', ac: 'OFF' },
-  { 'light-1': 'ON', 'light-2': 'ON', 'light-3': 'ON', fans: 'OFF', ac: 'OFF' },
-  { 'light-1': 'OFF', 'light-2': 'OFF', 'light-3': 'OFF', fans: 'OFF', ac: 'ON' },
+  { 'light-1': 'ON', 'light-2': 'OFF', 'light-3': 'OFF', fans: 'ON', ac: 'ON' },
+  { 'light-1': 'ON', 'light-2': 'ON', 'light-3': 'ON', fans: 'OFF', ac: 'ON' },
+  { 'light-1': 'ON', 'light-2': 'OFF', 'light-3': 'OFF', fans: 'OFF', ac: 'ON' },
 ];
 
 export default function DeviceControlCard() {
   const [deviceStates, setDeviceStates] = useState<Record<string, DeviceState>>({
-    'light-1': { status: 'OFF' },
+    'light-1': { status: 'ON' },
     'light-2': { status: 'OFF' },
     'light-3': { status: 'OFF' },
     fans: { status: 'OFF' },
-    ac: { status: 'OFF' },
+    ac: { status: 'ON' },
   });
   const [sequenceIndex, setSequenceIndex] = useState(0);
 
   useEffect(() => {
     const unsubscribes = deviceConfig.map((device) => {
+      if (device.id === 'light-1' || device.id === 'ac') {
+        const docRef = doc(db, 'devices', device.id);
+        updateDoc(docRef, { status: 'ON', lastUpdated: serverTimestamp() });
+        return () => {}; // Return a no-op function for these devices
+      }
+
       const docRef = doc(db, 'devices', device.id);
       return onSnapshot(docRef, (doc) => {
         if (doc.exists()) {
@@ -49,6 +55,11 @@ export default function DeviceControlCard() {
         }
       });
     });
+
+    // Set initial state for always-on devices
+    updateDeviceStatus('light-1', 'ON');
+    updateDeviceStatus('ac', 'ON');
+
 
     return () => unsubscribes.forEach((unsub) => unsub());
   }, []);
@@ -66,6 +77,7 @@ export default function DeviceControlCard() {
   };
 
   const handleToggle = async (deviceId: string, currentStatus: 'ON' | 'OFF') => {
+    if (deviceId === 'light-1' || deviceId === 'ac') return; // Prevent toggling
     const newStatus = currentStatus === 'ON' ? 'OFF' : 'ON';
     await updateDeviceStatus(deviceId, newStatus);
   };
@@ -96,6 +108,7 @@ export default function DeviceControlCard() {
                 id={device.id}
                 checked={deviceStates[device.id]?.status === 'ON'}
                 onCheckedChange={() => handleToggle(device.id, deviceStates[device.id]?.status)}
+                disabled={device.id === 'light-1' || device.id === 'ac'}
               />
             </div>
           ))}
