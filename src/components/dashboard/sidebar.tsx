@@ -9,7 +9,7 @@ import {
   SidebarMenuItem,
   SidebarMenuButton,
 } from '@/components/ui/sidebar';
-import { Leaf, LayoutDashboard, BarChart3, Settings } from 'lucide-react';
+import { Leaf, LayoutDashboard, BarChart3, Settings, Bot } from 'lucide-react';
 
 export default function DashboardSidebar() {
   const pathname = usePathname();
@@ -24,6 +24,11 @@ export default function DashboardSidebar() {
       href: '/dashboard/analytics',
       label: 'Analytics',
       icon: BarChart3,
+    },
+    {
+      href: '/dashboard/automation',
+      label: 'Automation',
+      icon: Bot,
     },
     {
       href: '/dashboard/settings',
@@ -48,7 +53,7 @@ export default function DashboardSidebar() {
             <SidebarMenuItem key={item.href}>
               <Link href={item.href} passHref legacyBehavior>
                 <SidebarMenuButton
-                  isActive={pathname === item.href}
+                  isActive={pathname.startsWith(item.href)}
                   tooltip={item.label}
                   className="justify-start"
                 >

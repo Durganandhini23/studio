@@ -1,9 +1,10 @@
 'use client';
 import { useState, useEffect, useRef } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
-import { Lightbulb, Wind, Snowflake, Settings2 } from 'lucide-react';
+import { Lightbulb, Wind, Snowflake, Settings2, RefreshCw } from 'lucide-react';
 import { doc, onSnapshot, updateDoc, serverTimestamp } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 
@@ -19,11 +20,14 @@ type DeviceState = {
   status: 'ON' | 'OFF';
 };
 
-type DeviceControlCardProps = {
-  occupancyCount: number;
-};
+const automationSequence = [
+  { 'light-1': 'ON', 'light-2': 'ON', 'light-3': 'ON', fans: 'OFF', ac: 'ON' },
+  { 'light-1': 'OFF', 'light-2': 'OFF', 'light-3': 'OFF', fans: 'ON', ac: 'OFF' },
+  { 'light-1': 'ON', 'light-2': 'ON', 'light-3': 'ON', fans: 'OFF', ac: 'OFF' },
+  { 'light-1': 'OFF', 'light-2': 'OFF', 'light-3': 'OFF', fans: 'OFF', ac: 'ON' },
+];
 
-export default function DeviceControlCard({ occupancyCount }: DeviceControlCardProps) {
+export default function DeviceControlCard() {
   const [deviceStates, setDeviceStates] = useState<Record<string, DeviceState>>({
     'light-1': { status: 'OFF' },
     'light-2': { status: 'OFF' },
@@ -31,9 +35,7 @@ export default function DeviceControlCard({ occupancyCount }: DeviceControlCardP
     fans: { status: 'OFF' },
     ac: { status: 'OFF' },
   });
-
-  const isOccupied = occupancyCount > 0;
-  const prevIsOccupied = useRef<boolean | null>(null);
+  const [sequenceIndex, setSequenceIndex] = useState(0);
 
   useEffect(() => {
     const unsubscribes = deviceConfig.map((device) => {
@@ -63,33 +65,17 @@ export default function DeviceControlCard({ occupancyCount }: DeviceControlCardP
     }
   };
 
-  useEffect(() => {
-    // On initial load, set the previous occupancy state without triggering automation
-    if (prevIsOccupied.current === null) {
-      prevIsOccupied.current = isOccupied;
-      return;
-    }
-
-    // Only run automation when occupancy state changes
-    if (isOccupied !== prevIsOccupied.current) {
-      if (isOccupied) {
-        // Turn ON Light 1 and Fans when occupied
-        updateDeviceStatus('light-1', 'ON');
-        updateDeviceStatus('fans', 'ON');
-      } else {
-        // Turn OFF all devices when not occupied
-        deviceConfig.forEach((device) => {
-          updateDeviceStatus(device.id, 'OFF');
-        });
-      }
-    }
-    // Update the previous state for the next render
-    prevIsOccupied.current = isOccupied;
-  }, [isOccupied]);
-
   const handleToggle = async (deviceId: string, currentStatus: 'ON' | 'OFF') => {
     const newStatus = currentStatus === 'ON' ? 'OFF' : 'ON';
     await updateDeviceStatus(deviceId, newStatus);
+  };
+  
+  const handleCycle = () => {
+    const nextState = automationSequence[sequenceIndex];
+    Object.entries(nextState).forEach(([deviceId, status]) => {
+      updateDeviceStatus(deviceId, status as 'ON' | 'OFF');
+    });
+    setSequenceIndex((prevIndex) => (prevIndex + 1) % automationSequence.length);
   };
 
   return (
@@ -115,6 +101,12 @@ export default function DeviceControlCard({ occupancyCount }: DeviceControlCardP
           ))}
         </div>
       </CardContent>
+       <CardFooter>
+        <Button size="sm" className="w-full" onClick={handleCycle}>
+          <RefreshCw className="mr-2 h-4 w-4" />
+          Cycle Devices
+        </Button>
+      </CardFooter>
     </Card>
   );
 }
