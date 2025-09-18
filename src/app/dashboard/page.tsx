@@ -15,19 +15,7 @@ type Device = {
 };
 
 export default function DashboardPage() {
-  const [occupancyCount, setOccupancyCount] = useState(18);
   const [devices, setDevices] = useState<Device[]>([]);
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setOccupancyCount((prev) => {
-        const change = Math.floor(Math.random() * 5) - 2; // -2 to +2
-        const newCount = prev + change;
-        return newCount < 0 ? 0 : newCount;
-      });
-    }, 3000);
-    return () => clearInterval(interval);
-  }, []);
 
   useEffect(() => {
     const q = query(collection(db, 'devices'));
@@ -45,7 +33,7 @@ export default function DashboardPage() {
   return (
     <div className="flex-1 space-y-4 p-4 pt-6 md:p-8">
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        <OccupancyCard occupancyCount={occupancyCount} />
+        <OccupancyCard />
         <DeviceControlCard />
         <UpcomingSchedulesCard />
         <NotificationPanel />
