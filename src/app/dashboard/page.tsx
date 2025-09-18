@@ -6,12 +6,17 @@ import DeviceControlCard from '@/components/dashboard/device-control-card';
 import EnergyUsageChart from '@/components/dashboard/energy-usage-chart';
 import NotificationPanel from '@/components/dashboard/notification-panel';
 import UpcomingSchedulesCard from '@/components/dashboard/upcoming-schedules-card';
-import { collection, onSnapshot } from 'firebase/firestore';
+import { collection, onSnapshot, query } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
+
+type Device = {
+  id: string;
+  type: string;
+};
 
 export default function DashboardPage() {
   const [occupancyCount, setOccupancyCount] = useState(18);
-  const [deviceCount, setDeviceCount] = useState(0);
+  const [devices, setDevices] = useState<Device[]>([]);
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -25,9 +30,13 @@ export default function DashboardPage() {
   }, []);
 
   useEffect(() => {
-    const q = collection(db, 'devices');
+    const q = query(collection(db, 'devices'));
     const unsubscribe = onSnapshot(q, (querySnapshot) => {
-      setDeviceCount(querySnapshot.size);
+      const deviceData: Device[] = [];
+      querySnapshot.forEach((doc) => {
+        deviceData.push({ id: doc.id, ...doc.data() } as Device);
+      });
+      setDevices(deviceData);
     });
     return () => unsubscribe();
   }, []);
@@ -42,7 +51,7 @@ export default function DashboardPage() {
         <NotificationPanel />
       </div>
       <div className="grid gap-4">
-        {deviceCount > 0 && <EnergyUsageChart />}
+        {devices.length > 0 && <EnergyUsageChart deviceTypes={devices.map(d => d.type)} />}
       </div>
     </div>
   );

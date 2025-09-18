@@ -1,31 +1,43 @@
 import type { Notification } from '@/lib/types';
 
-export const energyUsageData = [
-  { time: '00:00', usage: 2.3 },
-  { time: '01:00', usage: 2.1 },
-  { time: '02:00', usage: 2.0 },
-  { time: '03:00', usage: 1.9 },
-  { time: '04:00', usage: 1.8 },
-  { time: '05:00', usage: 2.2 },
-  { time: '06:00', usage: 3.5 },
-  { time: '07:00', usage: 5.1 },
-  { time: '08:00', usage: 6.8 },
-  { time: '09:00', usage: 7.2 },
-  { time: '10:00', usage: 7.5 },
-  { time: '11:00', usage: 7.3 },
-  { time: '12:00', usage: 6.9 },
-  { time: '13:00', usage: 7.0 },
-  { time: '14:00', usage: 7.1 },
-  { time: '15:00', usage: 6.8 },
-  { time: '16:00', usage: 6.5 },
-  { time: '17:00', usage: 6.9 },
-  { time: '18:00', usage: 6.2 },
-  { time: '19:00', usage: 5.4 },
-  { time: '20:00', usage: 4.3 },
-  { time: '21:00', usage: 3.8 },
-  { time: '22:00', usage: 3.1 },
-  { time: '23:00', usage: 2.5 },
-];
+const generateRandomUsage = (base: number, variance: number) => {
+  return Math.max(0, base + (Math.random() - 0.5) * variance);
+};
+
+const deviceWattage = {
+  light: { base: 100, variance: 400 }, // Stays below 500W
+  fan: { base: 400, variance: 500 }, // Stays below 1000W
+  ac: { base: 5000, variance: 4000 }, // Stays within 1000-9000W
+  general: { base: 50, variance: 50 },
+};
+
+export const generateEnergyUsageData = (deviceTypes: string[]) => {
+  const timeLabels = Array.from({ length: 24 }, (_, i) => `${String(i).padStart(2, '0')}:00`);
+
+  // Calculate total base and variance from all devices
+  let totalBase = 0;
+  let totalVariance = 0;
+  
+  if (deviceTypes.length === 0) {
+    // Default mock data if no devices are present
+     deviceTypes.push('general');
+  }
+
+  deviceTypes.forEach(type => {
+    const config = deviceWattage[type as keyof typeof deviceWattage] || deviceWattage.general;
+    totalBase += config.base;
+    totalVariance += config.variance;
+  });
+  
+  const hourlyPattern = [0.2, 0.2, 0.2, 0.2, 0.3, 0.5, 0.8, 1.0, 1.2, 1.2, 1.1, 1.0, 0.9, 0.9, 1.0, 1.1, 1.2, 1.1, 0.9, 0.7, 0.5, 0.4, 0.3, 0.2];
+
+
+  return timeLabels.map((time, index) => {
+    const usage = generateRandomUsage(totalBase, totalVariance) * hourlyPattern[index];
+    return { time, usage: parseFloat(usage.toFixed(2)) };
+  });
+};
+
 
 export const initialNotifications: Notification[] = [
   {

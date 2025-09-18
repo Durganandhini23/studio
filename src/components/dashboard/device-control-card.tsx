@@ -12,18 +12,18 @@ import Link from 'next/link';
 type DeviceState = {
   status: 'ON' | 'OFF';
   name: string;
-  icon: string;
+  type: string;
 };
 
 const iconMap: Record<string, React.ReactNode> = {
     light: <Lightbulb className="h-5 w-5 text-muted-foreground" />,
     fan: <Wind className="h-5 w-5 text-muted-foreground" />,
     ac: <Snowflake className="h-5 w-5 text-muted-foreground" />,
-    default: <Router className="h-5 w-5 text-muted-foreground" />,
+    general: <Router className="h-5 w-5 text-muted-foreground" />,
 };
 
-const getIcon = (icon: string) => {
-    return iconMap[icon] || iconMap.default;
+const getIcon = (type: string) => {
+    return iconMap[type] || iconMap.general;
 }
 
 export default function DeviceControlCard() {
@@ -81,7 +81,7 @@ export default function DeviceControlCard() {
             {deviceIds.map((id) => (
                 <div key={id} className="flex items-center justify-between">
                 <Label htmlFor={id} className="flex items-center gap-2">
-                    {getIcon(deviceStates[id].icon)}
+                    {getIcon(deviceStates[id].type)}
                     <span>{deviceStates[id].name}</span>
                 </Label>
                 <Switch

@@ -2,13 +2,19 @@
 
 import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { energyUsageData } from '@/lib/data';
+import { generateEnergyUsageData } from '@/lib/data';
 
-export default function EnergyUsageChart() {
+type EnergyUsageChartProps = {
+  deviceTypes: string[];
+};
+
+export default function EnergyUsageChart({ deviceTypes }: EnergyUsageChartProps) {
+  const energyUsageData = generateEnergyUsageData(deviceTypes);
+  
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Energy Usage (Last 24h)</CardTitle>
+        <CardTitle>Simulated Energy Usage (Last 24h)</CardTitle>
       </CardHeader>
       <CardContent className="pl-2">
         <ResponsiveContainer width="100%" height={350}>
@@ -27,7 +33,7 @@ export default function EnergyUsageChart() {
               fontSize={12}
               tickLine={false}
               axisLine={false}
-              tickFormatter={(value) => `${value} kWh`}
+              tickFormatter={(value) => `${value} W`}
             />
             <Tooltip
               contentStyle={{
@@ -38,6 +44,7 @@ export default function EnergyUsageChart() {
               labelStyle={{
                 color: 'hsl(var(--foreground))',
               }}
+              formatter={(value: number) => [`${value.toFixed(2)} W`, 'Usage']}
             />
             <Bar dataKey="usage" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
           </BarChart>

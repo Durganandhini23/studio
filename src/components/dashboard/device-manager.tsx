@@ -34,6 +34,9 @@ import {
   Trash2,
   PlusCircle,
   Router,
+  Lightbulb,
+  Wind,
+  Snowflake,
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { db } from '@/lib/firebase';
@@ -44,15 +47,26 @@ type Device = {
   id: string;
   name: string;
   status: 'ON' | 'OFF';
-  icon: string;
+  type: string;
 };
 
-const iconOptions = ['light', 'fan', 'ac', 'default'];
+const iconMap: Record<string, React.ReactNode> = {
+    light: <Lightbulb className="h-5 w-5 text-muted-foreground" />,
+    fan: <Wind className="h-5 w-5 text-muted-foreground" />,
+    ac: <Snowflake className="h-5 w-5 text-muted-foreground" />,
+    general: <Router className="h-5 w-5 text-muted-foreground" />,
+};
+
+const getIcon = (type: string) => {
+    return iconMap[type] || iconMap.general;
+}
+
+const deviceTypeOptions = ['light', 'fan', 'ac', 'general'];
 
 export default function DeviceManager() {
   const [devices, setDevices] = useState<Device[]>([]);
   const [newDeviceName, setNewDeviceName] = useState('');
-  const [newDeviceIcon, setNewDeviceIcon] = useState('default');
+  const [newDeviceType, setNewDeviceType] = useState('general');
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(true);
 
@@ -83,12 +97,12 @@ export default function DeviceManager() {
         await addDoc(collection(db, 'devices'), {
             name: newDeviceName.trim(),
             status: 'OFF',
-            icon: newDeviceIcon,
+            type: newDeviceType,
             createdAt: serverTimestamp(),
         });
 
         setNewDeviceName('');
-        setNewDeviceIcon('default');
+        setNewDeviceType('general');
         toast({
             title: 'Device Added',
             description: `${newDeviceName.trim()} has been added.`,
@@ -154,8 +168,9 @@ export default function DeviceManager() {
               className="flex flex-col gap-2 rounded-lg border p-3 sm:flex-row sm:items-center"
             >
               <div className="flex items-center gap-2 flex-1">
-                <Router className="h-5 w-5 text-muted-foreground"/>
+                {getIcon(device.type)}
                 <p className="font-semibold">{device.name}</p>
+                <span className="text-xs text-muted-foreground">({device.type})</span>
               </div>
               <div className="flex items-center gap-4">
                 <div className="flex items-center gap-2">
@@ -200,23 +215,23 @@ export default function DeviceManager() {
               </DialogHeader>
               <div className="space-y-4 py-4">
                  <div className="space-y-2">
-                    <Label htmlFor="new-device-name">Device Name</Label>
-                    <Input id="new-device-name" placeholder="e.g., Bedroom Light" value={newDeviceName} onChange={(e) => setNewDeviceName(e.target.value)} />
-                  </div>
-                   <div className="space-y-2">
-                    <Label htmlFor="new-device-icon">Device Icon</Label>
-                    <Select value={newDeviceIcon} onValueChange={setNewDeviceIcon}>
+                    <Label htmlFor="new-device-type">Device Type</Label>
+                    <Select value={newDeviceType} onValueChange={setNewDeviceType}>
                         <SelectTrigger>
-                            <SelectValue placeholder="Select an icon" />
+                            <SelectValue placeholder="Select a type" />
                         </SelectTrigger>
                         <SelectContent>
-                            {iconOptions.map((icon) => (
-                            <SelectItem key={icon} value={icon}>
-                                {icon.charAt(0).toUpperCase() + icon.slice(1)}
+                            {deviceTypeOptions.map((type) => (
+                            <SelectItem key={type} value={type}>
+                                {type.charAt(0).toUpperCase() + type.slice(1)}
                             </SelectItem>
                             ))}
                         </SelectContent>
                     </Select>
+                  </div>
+                   <div className="space-y-2">
+                    <Label htmlFor="new-device-name">Device Name</Label>
+                    <Input id="new-device-name" placeholder="e.g., Living Room Fan" value={newDeviceName} onChange={(e) => setNewDeviceName(e.target.value)} />
                   </div>
               </div>
               <DialogFooter>
