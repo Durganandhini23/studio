@@ -1,16 +1,58 @@
 'use client';
+import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 import { Lightbulb, Wind, Snowflake, Settings2 } from 'lucide-react';
+import { doc, onSnapshot, updateDoc, serverTimestamp } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
 
-const devices = [
-  { id: 'lights', label: 'Lights', icon: Lightbulb, defaultChecked: true },
-  { id: 'fans', label: 'Fans', icon: Wind, defaultChecked: true },
-  { id: 'ac', label: 'A/C', icon: Snowflake, defaultChecked: false },
+const deviceConfig = [
+  { id: 'lights', label: 'Lights', icon: Lightbulb },
+  { id: 'fans', label: 'Fans', icon: Wind },
+  { id: 'ac', label: 'A/C', icon: Snowflake },
 ];
 
+type DeviceState = {
+  status: 'ON' | 'OFF';
+};
+
 export default function DeviceControlCard() {
+  const [deviceStates, setDeviceStates] = useState<Record<string, DeviceState>>({
+    lights: { status: 'OFF' },
+    fans: { status: 'OFF' },
+    ac: { status: 'OFF' },
+  });
+
+  useEffect(() => {
+    const unsubscribes = deviceConfig.map((device) => {
+      const docRef = doc(db, 'devices', device.id);
+      return onSnapshot(docRef, (doc) => {
+        if (doc.exists()) {
+          setDeviceStates((prev) => ({
+            ...prev,
+            [device.id]: doc.data() as DeviceState,
+          }));
+        }
+      });
+    });
+
+    return () => unsubscribes.forEach((unsub) => unsub());
+  }, []);
+
+  const handleToggle = async (deviceId: string, currentStatus: 'ON' | 'OFF') => {
+    const newStatus = currentStatus === 'ON' ? 'OFF' : 'ON';
+    const docRef = doc(db, 'devices', deviceId);
+    try {
+      await updateDoc(docRef, {
+        status: newStatus,
+        lastUpdated: serverTimestamp(),
+      });
+    } catch (error) {
+      console.error('Error updating device status: ', error);
+    }
+  };
+
   return (
     <Card>
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -19,13 +61,17 @@ export default function DeviceControlCard() {
       </CardHeader>
       <CardContent>
         <div className="space-y-4 pt-2">
-          {devices.map((device) => (
+          {deviceConfig.map((device) => (
             <div key={device.id} className="flex items-center justify-between">
               <Label htmlFor={device.id} className="flex items-center gap-2">
                 <device.icon className="h-5 w-5 text-muted-foreground" />
                 <span>{device.label}</span>
               </Label>
-              <Switch id={device.id} defaultChecked={device.defaultChecked} />
+              <Switch
+                id={device.id}
+                checked={deviceStates[device.id]?.status === 'ON'}
+                onCheckedChange={() => handleToggle(device.id, deviceStates[device.id]?.status)}
+              />
             </div>
           ))}
         </div>
