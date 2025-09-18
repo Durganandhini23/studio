@@ -21,7 +21,7 @@ import {
 import { Slider } from '@/components/ui/slider';
 import { Separator } from '@/components/ui/separator';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { LogOut, Edit, Sun, Moon } from 'lucide-react';
+import { LogOut, Edit } from 'lucide-react';
 import Link from 'next/link';
 
 export default function SettingsForm() {
@@ -189,14 +189,6 @@ export default function SettingsForm() {
                   <SelectItem value="yyyy-mm-dd">YYYY-MM-DD</SelectItem>
                 </SelectContent>
               </Select>
-            </div>
-          </div>
-          <div className="flex items-center justify-between pt-2">
-            <Label>Theme</Label>
-            <div className="flex items-center gap-2">
-              <Sun className="h-5 w-5" />
-              <Switch id="dark-mode" />
-              <Moon className="h-5 w-5" />
             </div>
           </div>
         </CardContent>
