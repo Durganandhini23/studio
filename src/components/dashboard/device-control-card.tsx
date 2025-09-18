@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 import { Lightbulb, Wind, Snowflake, Settings2, RefreshCw } from 'lucide-react';
-import { doc, onSnapshot, updateDoc, serverTimestamp } from 'firebase/firestore';
+import { doc, onSnapshot, updateDoc, serverTimestamp, setDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 
 const deviceConfig = [
@@ -28,23 +28,11 @@ const automationSequence = [
 ];
 
 export default function DeviceControlCard() {
-  const [deviceStates, setDeviceStates] = useState<Record<string, DeviceState>>({
-    'light-1': { status: 'ON' },
-    'light-2': { status: 'OFF' },
-    'light-3': { status: 'OFF' },
-    fans: { status: 'OFF' },
-    ac: { status: 'ON' },
-  });
+  const [deviceStates, setDeviceStates] = useState<Record<string, DeviceState>>({});
   const [sequenceIndex, setSequenceIndex] = useState(0);
 
   useEffect(() => {
     const unsubscribes = deviceConfig.map((device) => {
-      if (device.id === 'light-1' || device.id === 'ac') {
-        const docRef = doc(db, 'devices', device.id);
-        updateDoc(docRef, { status: 'ON', lastUpdated: serverTimestamp() });
-        return () => {}; // Return a no-op function for these devices
-      }
-
       const docRef = doc(db, 'devices', device.id);
       return onSnapshot(docRef, (doc) => {
         if (doc.exists()) {
@@ -52,14 +40,13 @@ export default function DeviceControlCard() {
             ...prev,
             [device.id]: doc.data() as DeviceState,
           }));
+        } else {
+          // If the document doesn't exist, create it with a default state
+          const defaultStatus = device.id === 'light-1' || device.id === 'ac' ? 'ON' : 'OFF';
+           setDoc(docRef, { status: defaultStatus, lastUpdated: serverTimestamp() });
         }
       });
     });
-
-    // Set initial state for always-on devices
-    updateDeviceStatus('light-1', 'ON');
-    updateDeviceStatus('ac', 'ON');
-
 
     return () => unsubscribes.forEach((unsub) => unsub());
   }, []);
@@ -73,11 +60,19 @@ export default function DeviceControlCard() {
       });
     } catch (error) {
       console.error(`Error updating device ${deviceId} status: `, error);
+      // If the document doesn't exist, create it.
+      if ((error as any).code === 'not-found') {
+        try {
+          await setDoc(docRef, { status: newStatus, lastUpdated: serverTimestamp() });
+        } catch (e) {
+          console.error(`Error creating device ${deviceId} document: `, e);
+        }
+      }
     }
   };
 
-  const handleToggle = async (deviceId: string, currentStatus: 'ON' | 'OFF') => {
-    if (deviceId === 'light-1' || deviceId === 'ac') return; // Prevent toggling
+  const handleToggle = async (deviceId: string) => {
+    const currentStatus = deviceStates[deviceId]?.status || 'OFF';
     const newStatus = currentStatus === 'ON' ? 'OFF' : 'ON';
     await updateDeviceStatus(deviceId, newStatus);
   };
@@ -107,8 +102,7 @@ export default function DeviceControlCard() {
               <Switch
                 id={device.id}
                 checked={deviceStates[device.id]?.status === 'ON'}
-                onCheckedChange={() => handleToggle(device.id, deviceStates[device.id]?.status)}
-                disabled={device.id === 'light-1' || device.id === 'ac'}
+                onCheckedChange={() => handleToggle(device.id)}
               />
             </div>
           ))}
